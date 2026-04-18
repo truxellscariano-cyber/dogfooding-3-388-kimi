@@ -1,0 +1,12 @@
+{
+  "name": "3d-cube-viewer",
+  "version": "1.0.0",
+  "description": "A 3D cube viewer using Three.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
