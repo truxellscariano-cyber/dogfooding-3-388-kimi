@@ -29,14 +29,11 @@ const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
 directionalLight.position.set(5, 5, 5);
 scene.add(directionalLight);
 
-// BUG 1: Material transparency configuration error
-// The material has transparent set to false but opacity less than 1
-// This causes rendering issues
 const geometry = new THREE.BoxGeometry(2, 2, 2);
 const material = new THREE.MeshPhongMaterial({
     color: 0x00ff88,
-    transparent: false,  // BUG: Should be true when using opacity
-    opacity: 0.7,        // BUG: This won't work correctly with transparent: false
+    transparent: true,
+    opacity: 0.7,
     shininess: 100
 });
 const cube = new THREE.Mesh(geometry, material);
@@ -50,51 +47,45 @@ line.material.opacity = 0.3;
 line.material.transparent = true;
 cube.add(line);
 
-// BUG 2: OrbitControls rotation direction is inverted
-// The mouse drag direction is opposite to expected
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.05;
-controls.rotateSpeed = -1.0;  // BUG: Negative value inverts X-axis rotation
+controls.rotateSpeed = 1.0;
 controls.zoomSpeed = 1.2;
 
 // Animation state
 let isAnimating = true;
-let rotationSpeed = 0.01;
+let rotationSpeed = 1.0;
 
 // Store initial states for reset
 const initialCameraPosition = camera.position.clone();
 const initialCubeRotation = cube.rotation.clone();
 const initialCubeScale = cube.scale.clone();
 
-// BUG 3: Animation loop doesn't use deltaTime
-// This causes inconsistent animation speed across different devices
 let lastTime = 0;
 function animate(time) {
     requestAnimationFrame(animate);
 
-    // BUG: Not using deltaTime, animation speed depends on frame rate
-    // Should calculate: const deltaTime = (time - lastTime) / 1000;
-    if (isAnimating) {
-        cube.rotation.x += rotationSpeed;
-        cube.rotation.y += rotationSpeed;
+    const deltaTime = (time - lastTime) / 1000;
+    lastTime = time;
+
+    if (isAnimating && deltaTime > 0) {
+        cube.rotation.x += rotationSpeed * deltaTime;
+        cube.rotation.y += rotationSpeed * deltaTime;
     }
 
     controls.update();
     renderer.render(scene, camera);
-    // BUG: lastTime is never updated
 }
 
 animate(0);
 
-// BUG 4: Reset function is incomplete
-// Only resets camera position, not cube rotation and scale
 document.getElementById('resetBtn').addEventListener('click', () => {
     camera.position.copy(initialCameraPosition);
     controls.target.set(0, 0, 0);
     controls.update();
-    // BUG: Missing cube.rotation.copy(initialCubeRotation);
-    // BUG: Missing cube.scale.copy(initialCubeScale);
+    cube.rotation.copy(initialCubeRotation);
+    cube.scale.copy(initialCubeScale);
 });
 
 document.getElementById('animateBtn').addEventListener('click', () => {
